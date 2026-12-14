@@ -22,18 +22,17 @@
     "url": "https://github.com/ioBroker/eslint-config"
   },
   "peerDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
-    "@eslint/js": "^9.39.5",
+    "@eslint-react/eslint-plugin": "^5.30.9",
+    "@eslint/js": "^10.0.1",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
-    "eslint": ">=9.38.0",
+    "eslint": "^10.4.0",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-import-x": "^4.20.1",
     "eslint-plugin-jsdoc": "^65.8.2",
     "eslint-plugin-prettier": "^5.5.7",
-    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-unicorn": "^65.0.1",
+    "eslint-plugin-unicorn": "^81.0.2",
     "globals": "^17.15.0",
     "prettier": ">=3.6.2",
     "typescript-eslint": "^8.75.0"
