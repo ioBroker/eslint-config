@@ -47,12 +47,25 @@ export default [...config, ...reactConfig];
 
 It is suggested to create separate `eslint.config.mjs` files for backend and for ReactJS.
 
+The React rules come from [`@eslint-react/eslint-plugin`](https://eslint-react.xyz) (rule IDs `@eslint-react/*`) and
+[`eslint-plugin-react-hooks`](https://www.npmjs.com/package/eslint-plugin-react-hooks) (rule IDs `react-hooks/*`).
+
 ## Changelog
 
 <!--
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+-   (@GermanBluefox) BREAKING: ESLint 10 (`^10.4.0`) is required. ESLint 10 adds `no-unassigned-vars`, `no-useless-assignment` and `preserve-caught-error` to `eslint:recommended`
+-   (@GermanBluefox) BREAKING: `eslint-plugin-react` (no ESLint 10 support) was replaced by `@eslint-react/eslint-plugin`. The rules of `plugin:react/recommended` were mapped to their `@eslint-react/*` equivalents, so `react/*` rule IDs in your config or in `eslint-disable` comments must be renamed
+-   (@GermanBluefox) `eslint-plugin-import` (no released ESLint 10 support) was replaced by `eslint-plugin-import-x`. It is registered under the name `import`, so `import/no-duplicates` keeps its ID
+-   (@GermanBluefox) `eslint-plugin-unicorn` was updated to 81 (requires Node.js `>=22.13`), `@eslint/js` to 10; `@eslint/eslintrc` is no longer a peer dependency
+
+-   (@GermanBluefox) Updated the plugins to their newest versions that still support ESLint 9: `eslint-plugin-jsdoc` 65, `eslint-plugin-unicorn` 65, `typescript-eslint` 8.75, `eslint-config-prettier` 10.2, `globals` 17.15. The rule set is unchanged
+-   (@GermanBluefox) Node.js 20 is no longer supported (`eslint-plugin-jsdoc` 64+ requires Node.js `^22.22.2 || >=24.15.0`)
+
 ### 2.3.4 (2026-05-07)
 
 -   (@GermanBluefox) Some packages were updated to support TypeScript 6.0

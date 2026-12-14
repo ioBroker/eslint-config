@@ -4,9 +4,10 @@ import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
-import reactPlugin from 'eslint-plugin-react';
+import eslintReact from '@eslint-react/eslint-plugin';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
-import importPlugin from 'eslint-plugin-import';
+// eslint-plugin-import-x is registered under the name `import` to keep the rule IDs (e.g. `import/no-duplicates`)
+import importPlugin from 'eslint-plugin-import-x';
 
 /** Glob patterns for TypeScript rules */
 const TS_SELECTOR = ['**/*.ts', '**/*.tsx'];
@@ -162,7 +163,7 @@ const plainJsConfig = {
     },
 };
 
-/** @type {import("eslint").Linter.FlatConfig[]} */
+/** @type {import("eslint").Linter.Config[]} */
 export default tseslint.config(
     eslint.configs.recommended,
     ...tseslint.configs.recommendedTypeChecked,
@@ -222,32 +223,62 @@ export const esmConfig = [
 ];
 
 /**
+ * Rules of `@eslint-react/eslint-plugin` which replace the rules of `plugin:react/recommended`
+ * (`eslint-plugin-react` does not support ESLint 10).
+ *
+ * Rules without a replacement: `react/jsx-no-duplicate-props`, `react/jsx-no-undef`, `react/jsx-uses-react`,
+ * `react/jsx-uses-vars`, `react/require-render-return` (covered by TypeScript and the scope analysis of the TypeScript parser),
+ * `react/react-in-jsx-scope` (not needed with the new JSX transform), `react/no-string-refs` (removed in React 19)
+ * and `react/no-unescaped-entities`.
+ */
+const reactRules = {
+    // react/display-name
+    '@eslint-react/no-missing-component-display-name': 'error',
+    // react/jsx-key
+    '@eslint-react/no-missing-key': 'error',
+    // react/jsx-no-comment-textnodes
+    '@eslint-react/jsx-no-comment-textnodes': 'error',
+    // react/jsx-no-target-blank
+    '@eslint-react/dom-no-unsafe-target-blank': 'error',
+    // react/no-children-prop
+    '@eslint-react/jsx-no-children-prop': 'error',
+    // react/no-danger-with-children
+    '@eslint-react/dom-no-dangerously-set-innerhtml-with-children': 'error',
+    // react/no-deprecated
+    '@eslint-react/no-component-will-mount': 'error',
+    '@eslint-react/no-component-will-receive-props': 'error',
+    '@eslint-react/no-component-will-update': 'error',
+    '@eslint-react/dom-no-render': 'error',
+    '@eslint-react/dom-no-hydrate': 'error',
+    // react/no-direct-mutation-state
+    '@eslint-react/no-direct-mutation-state': 'error',
+    // react/no-find-dom-node
+    '@eslint-react/dom-no-find-dom-node': 'error',
+    // react/no-render-return-value
+    '@eslint-react/dom-no-render-return-value': 'error',
+    // react/no-unknown-property
+    '@eslint-react/dom-no-unknown-property': 'error',
+    // react/no-unused-class-component-methods
+    // Disallow declaring unused members of component class
+    '@eslint-react/no-unused-class-component-members': 'warn',
+};
+
+/**
  * Config for React projects
  */
 export const reactConfig = [
     {
         plugins: {
-            react: reactPlugin,
+            '@eslint-react': eslintReact,
             'react-hooks': reactHooksPlugin,
             import: importPlugin,
         },
         rules: {
-            ...reactPlugin.configs.recommended.rules,
+            ...reactRules,
             ...reactHooksPlugin.configs.recommended.rules,
             // https://eslint.org/docs/latest/rules/class-methods-use-this
             // Make a warning if the method should be `static` and enforce that class methods utilize this
             'class-methods-use-this': 'warn',
-            // https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/no-unused-class-component-methods.md
-            // Disallow declaring unused methods of component class
-            'react/no-unused-class-component-methods': 'warn',
-            // https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/prop-types.md
-            // Disallow missing props validation in a React component definition.
-            // ! Typescript uses no PropType
-            'react/prop-types': 'off',
-            // https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/no-is-mounted.md
-            // Disallow usage of isMounted.
-            // ! It was a warning, but no isMounted used, so disable this.
-            'react/no-is-mounted': 'off',
             // https://typescript-eslint.io/rules/restrict-template-expressions/
             // Enforce template literal expressions to be of a string type.
             '@typescript-eslint/restrict-template-expressions': 'off',
@@ -263,7 +294,7 @@ export const reactConfig = [
             },
         },
         settings: {
-            react: {
+            'react-x': {
                 // Automatically detect the React version
                 version: 'detect',
             },
