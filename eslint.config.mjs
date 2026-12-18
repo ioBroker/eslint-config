@@ -12,6 +12,10 @@ import importPlugin from 'eslint-plugin-import';
 const TS_SELECTOR = ['**/*.ts', '**/*.tsx'];
 /** Glob patterns for JavaScript rules */
 const JS_SELECTOR = ['**/*.js', '**/*.cjs', '**/*.mjs'];
+/** Glob patterns for JavaScript files with JSX (only used by the React config) */
+const JSX_SELECTOR = ['**/*.jsx'];
+/** Glob patterns for React components, which run in the browser (only used by the React config) */
+const REACT_COMPONENT_SELECTOR = ['**/*.jsx', '**/*.tsx'];
 
 /**
  * Rules for JSDOC plugin usages on TypeScript files
@@ -267,6 +271,23 @@ export const reactConfig = [
                 // Automatically detect the React version
                 version: 'detect',
             },
+        },
+    },
+    {
+        // Lint *.jsx files (ESLint only lints *.js, *.mjs and *.cjs by default) like plain JavaScript files:
+        // without type-checked rules and with the jsdoc rules for JavaScript
+        files: JSX_SELECTOR,
+        ...plainJsConfig,
+        rules: {
+            ...plainJsConfig.rules,
+            ...jsdocJsRules,
+        },
+    },
+    {
+        // React components run in the browser
+        files: REACT_COMPONENT_SELECTOR,
+        languageOptions: {
+            globals: globals.browser,
         },
     },
 ];

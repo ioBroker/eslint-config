@@ -47,12 +47,21 @@ export default [...config, ...reactConfig];
 
 It is suggested to create separate `eslint.config.mjs` files for backend and for ReactJS.
 
+`reactConfig` also lints `*.jsx` files (with the same rules as plain JavaScript files, i.e. without type-checked rules)
+and provides the browser globals (`window`, `document`, ...) for `*.jsx` and `*.tsx` files.
+
 ## Changelog
 
 <!--
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+-   (@GermanBluefox) Updated the plugins to their newest versions that still support ESLint 9: `eslint-plugin-jsdoc` 65, `eslint-plugin-unicorn` 65, `typescript-eslint` 8.75, `eslint-config-prettier` 10.2, `globals` 17.15. The rule set is unchanged
+-   (@GermanBluefox) Node.js 20 is no longer supported (`eslint-plugin-jsdoc` 64+ requires Node.js `^22.22.2 || >=24.15.0`)
+-   (@GermanBluefox) `reactConfig`: `*.jsx` files are linted now (like plain JavaScript files, without type-checked rules), and `*.jsx`/`*.tsx` files get the browser globals. Before, `*.jsx` files were silently skipped
+
 ### 2.3.4 (2026-05-07)
 
 -   (@GermanBluefox) Some packages were updated to support TypeScript 6.0
