@@ -25,7 +25,7 @@ jobs:
         steps:
             - id: automerge
               name: automerge
-              uses: pascalgn/automerge-action@7961b8b5eec56cc088c140b56d864285eabd3f67 # v0.16.4
+              uses: 'pascalgn/automerge-action@v0.16.4'
               env:
                   GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
                   MERGE_LABELS: 'automated pr 🔧'
@@ -84,7 +84,7 @@ jobs:
 
             - name: Create Github Release
               if: steps.automerge.outputs.mergeResult == 'merged'
-              uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
+              uses: ncipollo/release-action@v1
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
