@@ -28,8 +28,20 @@ jobs:
       pull-requests: write
       
     steps:
-      # The protection of the main branch requires one approval, the merge action does not give it
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # The protection of the main branch requires one approval, the merge action does not give it.
+      # Keep the condition in line with .github/auto-merge.yml, all other updates need a review by a maintainer.
+      # Indirect dependencies are included: the merge action merges their patch and minor updates if only package-lock.json changes.
       - name: Approve PR
+        if: |
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
+          contains(fromJSON('["direct:development", "indirect"]'), steps.metadata.outputs.dependency-type))
         run: gh pr review --approve "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
