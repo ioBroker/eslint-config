@@ -25,7 +25,7 @@ jobs:
         steps:
             - id: automerge
               name: automerge
-              uses: 'pascalgn/automerge-action@v0.16.4'
+              uses: pascalgn/automerge-action@7961b8b5eec56cc088c140b56d864285eabd3f67 # v0.16.4
               env:
                   GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
                   MERGE_LABELS: 'automated pr 🔧'
@@ -62,13 +62,13 @@ jobs:
             - name: Extract the commit body
               if: steps.automerge.outputs.mergeResult == 'merged'
               id: extract_release
-              # The body may be multiline, therefore we need to escape some characters
               run: |
-                  BODY=$(git show -s --format=%b)
-                  BODY="${BODY//'%'/'%25'}"
-                  BODY="${BODY//$'\n'/'%0A'}"
-                  BODY="${BODY//$'\r'/'%0D'}"
-                  echo "::set-output name=BODY::$BODY"
+                  DELIMITER="BODY_$(openssl rand -hex 16)"
+                  {
+                      echo "BODY<<$DELIMITER"
+                      git show -s --format=%b
+                      echo "$DELIMITER"
+                  } >> "$GITHUB_OUTPUT"
 
             - name: Install Dependencies
               if: steps.automerge.outputs.mergeResult == 'merged'
@@ -84,7 +84,7 @@ jobs:
 
             - name: Create Github Release
               if: steps.automerge.outputs.mergeResult == 'merged'
-              uses: ncipollo/release-action@v1
+              uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               with:
