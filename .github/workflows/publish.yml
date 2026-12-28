@@ -62,13 +62,13 @@ jobs:
             - name: Extract the commit body
               if: steps.automerge.outputs.mergeResult == 'merged'
               id: extract_release
-              # The body may be multiline, therefore we need to escape some characters
               run: |
-                  BODY=$(git show -s --format=%b)
-                  BODY="${BODY//'%'/'%25'}"
-                  BODY="${BODY//$'\n'/'%0A'}"
-                  BODY="${BODY//$'\r'/'%0D'}"
-                  echo "::set-output name=BODY::$BODY"
+                  DELIMITER="BODY_$(openssl rand -hex 16)"
+                  {
+                      echo "BODY<<$DELIMITER"
+                      git show -s --format=%b
+                      echo "$DELIMITER"
+                  } >> "$GITHUB_OUTPUT"
 
             - name: Install Dependencies
               if: steps.automerge.outputs.mergeResult == 'merged'

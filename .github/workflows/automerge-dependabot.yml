@@ -6,29 +6,55 @@ name: Auto-Merge Dependabot PRs
 
 on:
   # Trigger when a PR is opened or updated
-  # WARNING: This needs to be run in the PR base, DO NOT build untrusted code in this action
-  pull_request_target:
+  # GitHub blocks `pull_request_target` in public repositories by default.
+  # `pull_request` is enough, the job permissions below also apply to Dependabot PRs.
+  pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    # Only run if actor is dependabot
-    if: github.actor == 'dependabot[bot]'
+    # The PR has to come from Dependabot in this repository. `github.actor` alone only says who triggered the run,
+    # it is checked as well to skip Dependabot PRs that somebody else pushed to.
+    # Updates of GitHub Actions need a manual merge: this workflow would run the new action version from the PR.
+    if: |
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor == 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'dependabot/github_actions/')
     
     permissions:
       contents: write
       pull-requests: write
       
     steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # The protection of the main branch requires one approval, the merge action does not give it.
+      # Keep the condition in line with .github/auto-merge.yml, all other updates need a review by a maintainer.
+      # Indirect dependencies are included: the merge action merges their patch and minor updates if only package-lock.json changes.
+      - name: Approve PR
+        if: |
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
+          contains(fromJSON('["direct:development", "indirect"]'), steps.metadata.outputs.dependency-type))
+        run: gh pr review --approve "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Auto-merge Dependabot PRs
         uses: iobroker-bot-orga/action-automerge-dependabot@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # Optional: Path to your auto-merge configuration file
           # config-file-path: '.github/auto-merge.yml'
-          # Optional: Merge method (merge, squash, or rebase)
-          # merge-method: 'squash'
+          # The repository allows only squash, the default of the action is merge
+          merge-method: 'squash'
           # Optional: Wait for other checks to complete
           # wait-for-checks: 'true'
           # Optional: Maximum time to wait for checks in seconds (default: 3600)
